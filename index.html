@@ -1,0 +1,156 @@
+<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Orbitron:wght@800&family=Chakra+Petch:wght@500;700&display=swap"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#07070a"><title>Food Tag HSM Kulim</title>
+<style>
+:root{--g:#111;--e:#ffd600}*{box-sizing:border-box}
+body{margin:0;font:16px/1.4 Arial,sans-serif;background:#f5f6fa;color:#14231d}
+header{background:var(--g);color:#fff;padding:16px;border-bottom:4px solid var(--e)}h1{margin:0;font:italic 24px Georgia,serif}
+main{max-width:720px;margin:auto;padding:12px}
+input{font:inherit;padding:11px;border:1px solid #aab0c8;border-radius:6px;width:100%}
+button{font:inherit;padding:10px 14px;border:0;border-radius:6px;background:var(--g);color:#fff;cursor:pointer}
+button.l{background:#e3e6f2;color:var(--g)}
+.r{display:flex;gap:8px;margin:8px 0;align-items:center;flex-wrap:wrap}.r input{flex:1;min-width:160px}
+li{display:flex;gap:10px;align-items:center;background:#fff;padding:8px 10px;margin:4px 0;border-radius:6px}
+li span{flex:1}li input{width:20px;height:20px}li button{padding:5px 9px;font-size:13px}
+ul{list-style:none;padding:0}
+#bar{position:sticky;bottom:0;background:#f5f6fa;padding:10px 0}#bar button{width:100%}
+#print{position:absolute;left:-9999px;top:0}
+.sheet{width:297mm;height:209mm;padding:15mm 13.5mm 0;display:grid;grid-template-columns:repeat(3,90mm);grid-auto-rows:60mm;align-content:start;overflow:hidden;break-after:page}
+.sheet:last-child{break-after:auto}
+.tag{background:#fff;width:90mm;height:60mm;position:relative;overflow:hidden;border:.2mm solid #888;padding:3mm;color:#000}
+.bg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);object-fit:cover}.in{position:relative;z-index:1;height:100%;border:.45mm solid var(--g);display:flex;flex-direction:column;align-items:center;padding:2mm 3mm}
+.h{font:700 14pt 'Playfair Display',Georgia,serif;color:#5a3d00;white-space:nowrap;background:linear-gradient(90deg,#fff6cc00,#ffeb8a,#fff6cc00);border-bottom:.5mm solid #d4a800;width:100%;text-align:center;padding:.8mm 0}
+.logo{height:13mm;max-width:60mm;object-fit:contain;margin-bottom:.8mm}
+.n{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:bold;font-family:Arial Black,Arial,sans-serif;color:#000;font-size:28pt;line-height:1.15;text-transform:uppercase;overflow:hidden}
+#prev{zoom:.9;margin:8px 0}fieldset{border:1px solid #aab0c8;border-radius:6px;background:#fff}label{display:block;margin:6px 0}label input[type=range]{padding:0}
+@media screen{
+:root{color-scheme:dark}
+body{font-family:'Chakra Petch',Arial,sans-serif;color:#f4f4ee;background:#07070a linear-gradient(#ffd60012 1px,transparent 1px) 0 0/100% 32px;background-image:linear-gradient(#ffd60010 1px,transparent 1px),linear-gradient(90deg,#ffd60010 1px,transparent 1px);background-size:32px 32px}
+header{background:radial-gradient(120% 140% at 50% 0,#ffd60033,#07070a 70%);border:0;border-bottom:2px solid #ffd600;box-shadow:0 4px 24px #ffd60055;padding:28px 16px 22px;text-align:center}
+h1{font:800 24px Orbitron,Arial,sans-serif;color:#ffd600;text-shadow:0 0 14px #ffd600aa}#st{font-size:12px;color:#a9a99c;margin-top:6px}
+nav{display:flex;gap:8px;margin-bottom:12px}
+button,input{font-family:inherit}
+button{background:#ffd600;color:#07070a;font-weight:700;border-radius:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);transition:filter .2s}
+button:hover{filter:brightness(1.2)}button.l,nav button{background:#1a1a20;color:#ffd600}
+nav button{flex:1}nav button.on{background:#ffd600;color:#07070a}
+input{background:#101015;color:#fff;border:1px solid #ffd60066;border-radius:0;accent-color:#ffd600}
+input:focus{box-shadow:0 0 12px #ffd60088}:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+li{background:#101015e6;border:1px solid #ffffff14;border-left:3px solid #ffd60055;border-radius:0;margin:6px 0;font-size:14px}
+li:has(:checked){border-color:#ffd600;background:#2a2405;box-shadow:0 0 14px #ffd60044}
+li button{padding:5px 10px}
+fieldset{background:#101015;border:1px solid #ffd60055;border-radius:0;padding:14px}legend{display:none}
+#prev{display:flex;justify-content:center;filter:drop-shadow(0 0 14px #ffd60055)}
+.up{display:flex;flex-direction:column;align-items:center;gap:4px;padding:20px;border:2px dashed #ffd600;background:#ffd6000d;color:#ffd600;cursor:pointer;position:relative}
+.up small{color:#a9a99c}.up input{position:absolute;opacity:0;width:1px;height:1px}.up:focus-within{outline:2px solid #fff}
+#bar{background:#07070af2;border-top:1px solid #ffd60055}#go{padding:16px;font-size:17px;box-shadow:none}
+}
+.in{border:.6mm solid #111;outline:.4mm solid #d4a800;outline-offset:-1.8mm;overflow:hidden}
+.in::before,.in::after{content:"";position:absolute;width:15mm;height:15mm;background:linear-gradient(135deg,#111 0 34%,#f2c200 34% 50%,transparent 50%)}
+.in::before{left:0;top:0}.in::after{right:0;bottom:0;transform:rotate(180deg)}
+.h{position:relative}.h::after{content:"";position:absolute;left:50%;bottom:-1.25mm;width:2mm;height:2mm;background:#d4a800;transform:translateX(-50%) rotate(45deg)}
+@page{size:A4 landscape;margin:0}
+@media print{header,main{display:none}body{background:#fff}#print{position:static}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<header><h1>Hotel Seri Malaysia Kulim</h1><div>Penjana food tag</div><div id="st">Simpanan: peranti ini sahaja</div></header>
+<main>
+
+<nav><button id="n1" class="on">Menu</button><button id="n2">Latar belakang</button></nav>
+<section id="tm"><div class="r"><input id="new" placeholder="Nama menu baharu"><button id="add">Tambah menu</button></div>
+<div class="r"><input id="q" type="search" placeholder="Cari menu"></div>
+<div class="r"><button class="l" id="all">Pilih semua dipaparkan</button><button class="l" id="none">Kosongkan pilihan</button></div>
+<ul id="list"></ul>
+</section>
+<fieldset id="tbg" hidden><legend>Latar belakang tag</legend>
+<label class="up"><input id="file" type="file" accept="image/*"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M4 18l6-5 4 3 3-3 3 3"/></svg><b>Muat naik gambar latar</b><small>Tekan untuk pilih JPG atau PNG</small></label>
+<label>Saiz gambar <input id="size" type="range" min="20" max="200" value="100"></label>
+<label>Kejelasan gambar (kiri pudar, kanan jelas) <input id="op" type="range" min="5" max="100" value="30"></label>
+<label>Terang gelap (kanan lebih terang) <input id="br" type="range" min="40" max="180" value="100"></label>
+<div id="prev"></div><button class="l" id="nobg">Buang gambar</button></fieldset>
+<div id="bar"><button id="go">Print / Simpan PDF</button></div>
+</main>
+<div id="print"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// TAMPAL config Firebase di sini (ganti null dengan {apiKey:"...",authDomain:"...",projectId:"...",appId:"..."})
+const FIREBASE_CONFIG = null;
+const $=id=>document.getElementById(id), KEY='foodtag_menu';
+let menu=["ABC", "ACAR JELATAH", "AGAR-AGAR SIRAP", "AIR ASAM", "AIR KORDIAL ANGGUR", "AIR KORDIAL JAGUNG", "AIR KORDIAL KELADI", "AIR KORDIAL MANGGA", "AIR KORDIAL OREN", "AIR KORDIAL SARSI", "AIR KORDIAL SIRAP", "AIR KORDIAL STRAWBERRY", "AIR KOSONG", "AIR LIMA BERADIK", "AIR SOYA", "AIR SUAM", "ASAM PEDAS IKAN", "ASAM PEDAS KOTA MELAKA", "AYAM BAKAR", "AYAM BAKAR MADU", "AYAM BLACK PEPPER", "AYAM BUTTERMILK", "AYAM GORENG BEREMPAH", "AYAM GORENG KOREA", "AYAM GORENG KUNYIT", "AYAM GORENG POPCORN", "AYAM GORENG SOS LEMON", "AYAM KAPITAN", "AYAM MASAK HITAM", "AYAM MASAK KURMA", "AYAM MASAK LEMAK", "AYAM MASAK LEMAK CILI PADI MALAYSIA", "AYAM MASAK MERAH", "AYAM MASAK PESAMAH", "AYAM MASAK ROS", "AYAM PANGGANG", "AYAM PAPRIK", "AYAM ROSEMARRY", "BIHUN GORENG", "BIHUN GORENG ALA MAMAK", "BIHUN GORENG SERI MALAYSIA", "BIHUN GORENG SINGAPORE", "BIHUN GORENG TOMYAM", "BIHUN SUP ALA CHINA", "BIHUN SUP AYAM", "BUAH-BUAHAN", "BUBUR CHA CHA & LABU", "BUBUR GANDUM JAGUNG", "BUBUR KACANG HIJAU", "BUBUR KACANG MERAH", "BUBUR PULUT HITAM", "CENDOL", "CHAR HOR FUN", "CHICKEN CHOP", "CHICKEN CHOP MARRYLAND", "CHICKEN GRILL", "COCO KRUNCH", "CORNFLAKE MADU", "CORNFLAKES", "CUCUR BADAK", "CUCUR BAWANG", "CUCUR JAGUNG", "CUCUR SERI MALAYSIA", "CUCUR UDANG", "DAGING BLACK PEPPER", "DAGING MASAK HITAM", "DAGING MASAK KURMA", "DAGING MASAK LEMAK CILI PADI MALAYSIA", "DAGING MASAK PESAMAH", "DALCA SAYUR", "DEEP FRIED FISH & CHIP", "DONUT", "FETTUCINE CABONARA", "FETTUCINE MARINARA", "FISH & CHIP", "FRENCH FRIES", "FRIED CHICKEN NUGGET", "FRIED CHICKEN SAUSAGE ROLL", "FRIED POTATO WEDGES", "GADO-GADO", "GRILLED LAMB CHOP", "GULAI UDANG", "ICE LEMON TEA", "IKAN DORI SOS TAR TAR", "IKAN DORI SOS THAI", "IKAN DORY SWEET SOUR", "IKAN MASAK BERLADA", "IKAN MASAK LEMAK CILI PADI MALAYSIA", "IKAN MASIN", "JUS BUAH EPAL HIJAU", "JUS BUAH OREN", "JUS BUAH TEMBIKAI", "JUS LOBAK MERAH", "JUS OREN", "KAILAN IKAN MASIN", "KAMBING BAKAR & SOS LADA HITAM", "KAMBING PANGGANG ROSEMARRY", "KANGKUNG GORENG BELACAN", "KARI AYAM", "KARI IKAN AROMA KAMPUNG", "KARI KAMBING BERKENTANG", "KARIPAP UBI KENTANG", "KEBAB DAGING", "KEK BUAH", "KEK MARBLE", "KEK PISANG", "KEK SWISSROLL CHOCOLATE", "KEK SWISSROLL PANDAN", "KEK SWISSROLL STRAWBERRY", "KENTANG BAKAR", "KEPAK AYAM BEREMPAH PAK MAIDIN", "KERABU BETIK", "KERABU BILIS", "KERABU BILIS BUNGA KANTAN", "KERABU JANTUNG PISANG", "KERABU KACANG BOTOL", "KERABU KACANG PANJANG", "KERABU KACANG PANJANG IKAN BILIS", "KERABU KAKI AYAM", "KERABU MANGGA", "KERABU NANAS", "KERABU PUCUK PAKU DAN TAUGEH", "KERABU SELOM SARDIN", "KERABU TAUGEH", "KERABU TAUGEH KERANG", "KERABU ULAM RAJA", "KEROPOK IKAN", "KETAYAP", "KOBIS GORENG KUNYIT", "KOEY TEOW GORENG", "KOKTEL UDANG", "KOPI AIS", "KOPI O AIS", "KOPI O PANAS", "KOPI PANAS", "KOPI TARIK PANAS", "KUEY TEOW SUP DAGING", "KUEY TIAU GORENG ALA MAMAK", "KUEY TIAU SUP ALA CHINA", "KUIH CARA MANIS", "KURMA TELUR", "LAKSA KEDAH", "LEMON BLUE OCEAN", "MACARONI GORENG", "MAGGIE GORENG", "MAGGIE SUP AYAM", "MEE GORENG", "MEE GORENG ALA MAMAK", "MEE KARI", "MEE KUAH DAGING", "MEE SUP AYAM", "MEE SUP DAGING", "MI SUP ALA CHINA", "MILO 'O'", "MILO AIS", "MINI PAU PANDAN KAYA", "MINI PAU PANDAN LOTUS", "MINI PAU RED BEAN", "MOI NASI", "MUSHROOM SOUP & ROTI", "NASI ARAB", "NASI AYAM", "NASI BRIYANI", "NASI BUTTER", "NASI GORENG", "NASI GORENG CHICKEN CHOP", "NASI GORENG CINA", "NASI GORENG IKAN MASIN", "NASI GORENG KAMPUNG", "NASI GORENG SERI MALAYSIA", "NASI GORENG SERI PUTRA", "NASI HUJAN PANAS", "NASI IMPIT", "NASI JAGUNG", "NASI KISMIS", "NASI LEMAK", "NASI MINYAK", "NASI PUTIH", "NASI TOMATO", "NESCAFE 'O' PANAS", "NESCAFE AIS", "NESCAFE PANAS", "OREN ASAM BOI", "PAK CHOY SOS TIRAM", "PAK CHOY TUMIS BAWANG PUTIH", "PAPADOM", "PASEMBUR", "PENGAT PISANG BERSAGU", "POPIA SAYUR", "PUDING HONEYDEW", "PUDING JAGUNG", "PUDING MANGGA", "PUDING ROTI MENTEGA", "PUDING STRAWBERRY", "RENDANG AYAM", "ROJAK BUAH", "ROTI BAKAR", "ROTI JALA", "ROTI JOHN DAGING", "SALAD CAMPURAN", "SALAD KENTANG", "SALSA", "SAMBAL BELACAN", "SAMBAL NASI LEMAK", "SAMBAL TELUR", "SAMBAL UDANG SERI MALAYSIA", "SAMBAL UDANG UBI KENTANG", "SAMOSA KENTANG", "SANDWICH AYAM", "SANDWICH SARDIN", "SANDWICH TELUR", "SANDWICH TUNA", "SAYUR BROKOLI DENGAN CENDAWAN BUTANG", "SAYUR CAMPUR CHINESE", "SAYUR CAMPUR MALAYSIA", "SAYUR CAMPUR SOS TIRAM", "SAYUR CAMPUR TAUHU TELUR", "SAYUR GORENG", "SAYUR KOBIS LEMAK", "SAYUR LO HAN", "SIRAP BANDUNG LAICI", "SIRAP LIMAU AIS", "SOS ISTIMEWA", "SOSEJ BAKAR BBQ", "SOTO AYAM LARKIN UTARA", "SOTONG KANGKUNG", "SOTONG MASAK PEDAS ALA THAI", "SPAGHETI BOLOGNESE", "SPAGHETI CARBONARA", "SPAGHETTI AGLIO OLIO", "SPRING ROLL", "SUP AYAM", "SUP AYAM BEREMPAH", "SUP BEBOLA DAGING", "SUP CAMPUR", "SUP CENDAWAN BERKRIM", "SUP SAYUR PETOLA & SUHUN", "SUP SAYURAN", "TAUHU SUMBAT", "TEH 'O' AIS", "TEH 'O' AIS LEMON", "TEH 'O' PANAS", "TEH AIS", "TEH O AIS LIMAU", "TEH TARIK PANAS", "TELUR MASAK KHAM HEONG", "TELUR MASIN", "TELUR MATA", "TOMYAM AYAM", "TOMYAM CAMPUR", "TOMYAM SAYUR", "TOMYAM SEAFOOD", "TUNA SALAD", "UDANG GORENG KUNYIT SAYUR", "UDANG GORENG PLANTA", "UDANG PANJAT", "ULAM ULAMAN", "WANTAN", "WARISAN KARI AYAM", "WARISAN KARI DAGING", "WARISAN KARI IKAN", "WEDGES"], sel=new Set(), ref=null, ready=true;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s))menu=s}catch(e){}
+const sort=()=>menu.sort((a,b)=>a.localeCompare(b));
+const shown=()=>menu.filter(n=>n.includes($('q').value.trim().toUpperCase()));
+function draw(){
+  $('list').textContent='';
+  for(const n of shown()){
+    const li=document.createElement('li'),c=document.createElement('input'),s=document.createElement('span');
+    c.type='checkbox';c.checked=sel.has(n);c.onchange=()=>{c.checked?sel.add(n):sel.delete(n);count();preview()};
+    s.textContent=n;li.append(c,s,btn('Edit',()=>{
+      const v=(prompt('Nama menu',n)||'').trim().toUpperCase();
+      if(!v||v===n)return;if(menu.includes(v))return alert('Menu itu sudah ada');
+      menu[menu.indexOf(n)]=v;if(sel.delete(n))sel.add(v);save()}),
+    btn('Padam',()=>{if(confirm('Padam '+n+'?')){menu=menu.filter(x=>x!==n);sel.delete(n);save()}}));
+    $('list').append(li);
+  }
+  count();preview();
+}
+function btn(t,f){const b=document.createElement('button');b.className='l';b.textContent=t;b.onclick=()=>{if(!ready)return alert('Tunggu Firebase siap dimuatkan');f()};return b}
+function count(){$('go').textContent=`Print / Simpan PDF (${sel.size||menu.length} tag)`}
+function local(){try{localStorage.setItem(KEY,JSON.stringify(menu))}catch(e){}}
+function save(){sort();local();if(ref)ref.set({items:menu}).catch(e=>$('st').textContent='Gagal simpan ke Firebase: '+e.code);draw()}
+$('add').onclick=()=>{
+  if(!ready)return alert('Tunggu Firebase siap dimuatkan');
+  const v=$('new').value.trim().toUpperCase();
+  if(!v)return;if(menu.includes(v))return alert('Menu itu sudah ada');
+  menu.push(v);sel.add(v);$('new').value='';save()};
+$('new').onkeydown=e=>{if(e.key==='Enter')$('add').click()};
+$('q').oninput=draw;
+$('all').onclick=()=>{shown().forEach(n=>sel.add(n));draw()};
+$('none').onclick=()=>{sel.clear();draw()};
+function sheets(){
+  const list=sel.size?menu.filter(n=>sel.has(n)):menu,p=$('print');p.textContent='';let sh;
+  list.forEach((n,i)=>{
+    if(i%9===0){sh=document.createElement('div');sh.className='sheet';p.append(sh)}
+    makeTag(n,sh);
+  });
+}
+let bg={src:'',size:100,op:30,br:100};
+try{Object.assign(bg,JSON.parse(localStorage.getItem('foodtag_bg')))}catch(e){}
+function makeTag(n,sh){
+    const t=document.createElement('div');t.className='tag';
+    t.innerHTML='<div class="in"><div class="h">Hotel Seri Malaysia Kulim</div><div class="n"><span></span></div></div>';
+    t.querySelector('span').textContent=n;sh.append(t);
+    const b=t.querySelector('.n'),x=b.firstChild;let s=28;b.style.fontSize="";
+    while(s>12&&(x.offsetHeight>b.clientHeight||b.scrollWidth>b.clientWidth))b.style.fontSize=(--s)+'pt';
+  if(logo){const l=document.createElement('img');l.className='logo';l.src=logo;t.firstChild.prepend(l);
+    const b=t.querySelector('.n'),x=b.firstChild;let s=parseInt(b.style.fontSize)||28;
+    while(s>12&&(x.offsetHeight>b.clientHeight||b.scrollWidth>b.clientWidth))b.style.fontSize=(--s)+'pt'}
+  if(bg.src){const i=document.createElement('img');i.className='bg';i.src=bg.src;
+    i.style.cssText=`width:${bg.size}%;height:${bg.size}%;opacity:${bg.op/100};filter:brightness(${bg.br}%)`;t.prepend(i)}
+}
+function preview(){$('prev').textContent='';makeTag([...sel][0]||menu[0]||'NAMA MENU',$('prev'))}
+function keep(){preview();try{localStorage.setItem('foodtag_bg',JSON.stringify(bg))}catch(e){alert('Gambar tak dapat disimpan pada peranti ini')}}
+for(const k of ['size','op','br']){$(k).value=bg[k];$(k).oninput=()=>{bg[k]=+$(k).value;preview()};$(k).onchange=keep}
+$('file').onchange=()=>{
+  const f=$('file').files[0];if(!f)return;const im=new Image();
+  im.onload=()=>{const r=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=im.width*r;c.height=im.height*r;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+    x.drawImage(im,0,0,c.width,c.height);bg.src=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(im.src);keep()};
+  im.onerror=()=>alert('Gambar tak dapat dibaca');im.src=URL.createObjectURL(f)};
+// Logo hotel tetap dalam template (data:image/png;base64,...)
+let logo='';{const i=new Image();i.onload=()=>{logo='logo.png';preview()};i.src='logo.png'}
+$('nobg').onclick=()=>{bg.src='';$('file').value='';keep()};
+function tab(b){$('tm').hidden=b;$('tbg').hidden=!b;$('n1').className=b?'':'on';$('n2').className=b?'on':'';preview()}
+$('n1').onclick=()=>tab(false);$('n2').onclick=()=>tab(true);
+$('go').onclick=()=>{sheets();window.print()};
+if(FIREBASE_CONFIG){
+  ready=false;$('st').textContent='Menyambung ke Firebase...';
+  try{
+    firebase.initializeApp(FIREBASE_CONFIG);ref=firebase.firestore().doc('foodtag/menu');
+    ref.onSnapshot({includeMetadataChanges:true},d=>{
+      if(d.exists){menu=d.data().items;ready=true;sort();local();draw()}
+      else if(!d.metadata.fromCache){ready=true;save()}
+      else return;
+      $('st').textContent='Disambung ke Firebase'},e=>$('st').textContent='Ralat Firebase: '+e.code);
+  }catch(e){ref=null;$('st').textContent='Config Firebase tak sah'}
+}
+sort();draw();
+</script></body></html>
