@@ -47,10 +47,14 @@ fieldset{background:#101015;border:1px solid #ffd60055;border-radius:0;padding:1
 .in::before,.in::after{content:"";position:absolute;width:15mm;height:15mm;background:linear-gradient(135deg,#111 0 34%,#f2c200 34% 50%,transparent 50%)}
 .in::before{left:0;top:0}.in::after{right:0;bottom:0;transform:rotate(180deg)}
 .h{position:relative}.h::after{content:"";position:absolute;left:50%;bottom:-1.25mm;width:2mm;height:2mm;background:#d4a800;transform:translateX(-50%) rotate(45deg)}
+@media screen and (min-width:900px){main{max-width:1200px;padding:24px}ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:8px}li{margin:0}h1{font-size:34px}nav{max-width:480px}#bar{max-width:480px;margin:auto}#tbg:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:12px 32px;align-items:center}#prev{grid-column:2;grid-row:1/span 6;zoom:1.3}}
+@media screen{#login{position:fixed;inset:0;z-index:9;background:#07070af5;display:flex;align-items:center;justify-content:center;padding:16px}#login[hidden],#out[hidden]{display:none}#login form{display:flex;flex-direction:column;gap:10px;width:320px}#err{color:#ffd600}}
+@media print{#login{display:none!important}}
 @page{size:A4 landscape;margin:0}
 @media print{header,main{display:none}body{background:#fff}#print{position:static}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
-<header><h1>Hotel Seri Malaysia Kulim</h1><div>Penjana food tag</div><div id="st">Simpanan: peranti ini sahaja</div></header>
+<div id="login" hidden><form id="lf"><h1>Log masuk</h1><input id="em" type="email" placeholder="Email" autocomplete="username" required><input id="pw" type="password" placeholder="Kata laluan" autocomplete="current-password" required><button>Log masuk</button><div id="err"></div></form></div>
+<header><h1>Hotel Seri Malaysia Kulim</h1><div>Penjana food tag</div><div id="st">Simpanan: peranti ini sahaja</div><button id="out" class="l" hidden>Log keluar</button></header>
 <main>
 
 <nav><button id="n1" class="on">Menu</button><button id="n2">Latar belakang</button></nav>
@@ -69,10 +73,11 @@ fieldset{background:#101015;border:1px solid #ffd60055;border-radius:0;padding:1
 </main>
 <div id="print"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-// TAMPAL config Firebase di sini (ganti null dengan {apiKey:"...",authDomain:"...",projectId:"...",appId:"..."})
-const FIREBASE_CONFIG = null;
+// Config Firebase projek foodtaghsmklm
+const FIREBASE_CONFIG = {apiKey:"AIzaSyC31FkJsUwxhuwbaw_NGYwQkSRMxQJZ_8M",authDomain:"foodtaghsmklm.firebaseapp.com",projectId:"foodtaghsmklm",storageBucket:"foodtaghsmklm.firebasestorage.app",messagingSenderId:"565926726262",appId:"1:565926726262:web:04fafe97a7cba15820ed57"};
 const $=id=>document.getElementById(id), KEY='foodtag_menu';
 let menu=["ABC", "ACAR JELATAH", "AGAR-AGAR SIRAP", "AIR ASAM", "AIR KORDIAL ANGGUR", "AIR KORDIAL JAGUNG", "AIR KORDIAL KELADI", "AIR KORDIAL MANGGA", "AIR KORDIAL OREN", "AIR KORDIAL SARSI", "AIR KORDIAL SIRAP", "AIR KORDIAL STRAWBERRY", "AIR KOSONG", "AIR LIMA BERADIK", "AIR SOYA", "AIR SUAM", "ASAM PEDAS IKAN", "ASAM PEDAS KOTA MELAKA", "AYAM BAKAR", "AYAM BAKAR MADU", "AYAM BLACK PEPPER", "AYAM BUTTERMILK", "AYAM GORENG BEREMPAH", "AYAM GORENG KOREA", "AYAM GORENG KUNYIT", "AYAM GORENG POPCORN", "AYAM GORENG SOS LEMON", "AYAM KAPITAN", "AYAM MASAK HITAM", "AYAM MASAK KURMA", "AYAM MASAK LEMAK", "AYAM MASAK LEMAK CILI PADI MALAYSIA", "AYAM MASAK MERAH", "AYAM MASAK PESAMAH", "AYAM MASAK ROS", "AYAM PANGGANG", "AYAM PAPRIK", "AYAM ROSEMARRY", "BIHUN GORENG", "BIHUN GORENG ALA MAMAK", "BIHUN GORENG SERI MALAYSIA", "BIHUN GORENG SINGAPORE", "BIHUN GORENG TOMYAM", "BIHUN SUP ALA CHINA", "BIHUN SUP AYAM", "BUAH-BUAHAN", "BUBUR CHA CHA & LABU", "BUBUR GANDUM JAGUNG", "BUBUR KACANG HIJAU", "BUBUR KACANG MERAH", "BUBUR PULUT HITAM", "CENDOL", "CHAR HOR FUN", "CHICKEN CHOP", "CHICKEN CHOP MARRYLAND", "CHICKEN GRILL", "COCO KRUNCH", "CORNFLAKE MADU", "CORNFLAKES", "CUCUR BADAK", "CUCUR BAWANG", "CUCUR JAGUNG", "CUCUR SERI MALAYSIA", "CUCUR UDANG", "DAGING BLACK PEPPER", "DAGING MASAK HITAM", "DAGING MASAK KURMA", "DAGING MASAK LEMAK CILI PADI MALAYSIA", "DAGING MASAK PESAMAH", "DALCA SAYUR", "DEEP FRIED FISH & CHIP", "DONUT", "FETTUCINE CABONARA", "FETTUCINE MARINARA", "FISH & CHIP", "FRENCH FRIES", "FRIED CHICKEN NUGGET", "FRIED CHICKEN SAUSAGE ROLL", "FRIED POTATO WEDGES", "GADO-GADO", "GRILLED LAMB CHOP", "GULAI UDANG", "ICE LEMON TEA", "IKAN DORI SOS TAR TAR", "IKAN DORI SOS THAI", "IKAN DORY SWEET SOUR", "IKAN MASAK BERLADA", "IKAN MASAK LEMAK CILI PADI MALAYSIA", "IKAN MASIN", "JUS BUAH EPAL HIJAU", "JUS BUAH OREN", "JUS BUAH TEMBIKAI", "JUS LOBAK MERAH", "JUS OREN", "KAILAN IKAN MASIN", "KAMBING BAKAR & SOS LADA HITAM", "KAMBING PANGGANG ROSEMARRY", "KANGKUNG GORENG BELACAN", "KARI AYAM", "KARI IKAN AROMA KAMPUNG", "KARI KAMBING BERKENTANG", "KARIPAP UBI KENTANG", "KEBAB DAGING", "KEK BUAH", "KEK MARBLE", "KEK PISANG", "KEK SWISSROLL CHOCOLATE", "KEK SWISSROLL PANDAN", "KEK SWISSROLL STRAWBERRY", "KENTANG BAKAR", "KEPAK AYAM BEREMPAH PAK MAIDIN", "KERABU BETIK", "KERABU BILIS", "KERABU BILIS BUNGA KANTAN", "KERABU JANTUNG PISANG", "KERABU KACANG BOTOL", "KERABU KACANG PANJANG", "KERABU KACANG PANJANG IKAN BILIS", "KERABU KAKI AYAM", "KERABU MANGGA", "KERABU NANAS", "KERABU PUCUK PAKU DAN TAUGEH", "KERABU SELOM SARDIN", "KERABU TAUGEH", "KERABU TAUGEH KERANG", "KERABU ULAM RAJA", "KEROPOK IKAN", "KETAYAP", "KOBIS GORENG KUNYIT", "KOEY TEOW GORENG", "KOKTEL UDANG", "KOPI AIS", "KOPI O AIS", "KOPI O PANAS", "KOPI PANAS", "KOPI TARIK PANAS", "KUEY TEOW SUP DAGING", "KUEY TIAU GORENG ALA MAMAK", "KUEY TIAU SUP ALA CHINA", "KUIH CARA MANIS", "KURMA TELUR", "LAKSA KEDAH", "LEMON BLUE OCEAN", "MACARONI GORENG", "MAGGIE GORENG", "MAGGIE SUP AYAM", "MEE GORENG", "MEE GORENG ALA MAMAK", "MEE KARI", "MEE KUAH DAGING", "MEE SUP AYAM", "MEE SUP DAGING", "MI SUP ALA CHINA", "MILO 'O'", "MILO AIS", "MINI PAU PANDAN KAYA", "MINI PAU PANDAN LOTUS", "MINI PAU RED BEAN", "MOI NASI", "MUSHROOM SOUP & ROTI", "NASI ARAB", "NASI AYAM", "NASI BRIYANI", "NASI BUTTER", "NASI GORENG", "NASI GORENG CHICKEN CHOP", "NASI GORENG CINA", "NASI GORENG IKAN MASIN", "NASI GORENG KAMPUNG", "NASI GORENG SERI MALAYSIA", "NASI GORENG SERI PUTRA", "NASI HUJAN PANAS", "NASI IMPIT", "NASI JAGUNG", "NASI KISMIS", "NASI LEMAK", "NASI MINYAK", "NASI PUTIH", "NASI TOMATO", "NESCAFE 'O' PANAS", "NESCAFE AIS", "NESCAFE PANAS", "OREN ASAM BOI", "PAK CHOY SOS TIRAM", "PAK CHOY TUMIS BAWANG PUTIH", "PAPADOM", "PASEMBUR", "PENGAT PISANG BERSAGU", "POPIA SAYUR", "PUDING HONEYDEW", "PUDING JAGUNG", "PUDING MANGGA", "PUDING ROTI MENTEGA", "PUDING STRAWBERRY", "RENDANG AYAM", "ROJAK BUAH", "ROTI BAKAR", "ROTI JALA", "ROTI JOHN DAGING", "SALAD CAMPURAN", "SALAD KENTANG", "SALSA", "SAMBAL BELACAN", "SAMBAL NASI LEMAK", "SAMBAL TELUR", "SAMBAL UDANG SERI MALAYSIA", "SAMBAL UDANG UBI KENTANG", "SAMOSA KENTANG", "SANDWICH AYAM", "SANDWICH SARDIN", "SANDWICH TELUR", "SANDWICH TUNA", "SAYUR BROKOLI DENGAN CENDAWAN BUTANG", "SAYUR CAMPUR CHINESE", "SAYUR CAMPUR MALAYSIA", "SAYUR CAMPUR SOS TIRAM", "SAYUR CAMPUR TAUHU TELUR", "SAYUR GORENG", "SAYUR KOBIS LEMAK", "SAYUR LO HAN", "SIRAP BANDUNG LAICI", "SIRAP LIMAU AIS", "SOS ISTIMEWA", "SOSEJ BAKAR BBQ", "SOTO AYAM LARKIN UTARA", "SOTONG KANGKUNG", "SOTONG MASAK PEDAS ALA THAI", "SPAGHETI BOLOGNESE", "SPAGHETI CARBONARA", "SPAGHETTI AGLIO OLIO", "SPRING ROLL", "SUP AYAM", "SUP AYAM BEREMPAH", "SUP BEBOLA DAGING", "SUP CAMPUR", "SUP CENDAWAN BERKRIM", "SUP SAYUR PETOLA & SUHUN", "SUP SAYURAN", "TAUHU SUMBAT", "TEH 'O' AIS", "TEH 'O' AIS LEMON", "TEH 'O' PANAS", "TEH AIS", "TEH O AIS LIMAU", "TEH TARIK PANAS", "TELUR MASAK KHAM HEONG", "TELUR MASIN", "TELUR MATA", "TOMYAM AYAM", "TOMYAM CAMPUR", "TOMYAM SAYUR", "TOMYAM SEAFOOD", "TUNA SALAD", "UDANG GORENG KUNYIT SAYUR", "UDANG GORENG PLANTA", "UDANG PANJAT", "ULAM ULAMAN", "WANTAN", "WARISAN KARI AYAM", "WARISAN KARI DAGING", "WARISAN KARI IKAN", "WEDGES"], sel=new Set(), ref=null, ready=true;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s))menu=s}catch(e){}
@@ -144,12 +149,21 @@ $('go').onclick=()=>{sheets();window.print()};
 if(FIREBASE_CONFIG){
   ready=false;$('st').textContent='Menyambung ke Firebase...';
   try{
-    firebase.initializeApp(FIREBASE_CONFIG);ref=firebase.firestore().doc('foodtag/menu');
-    ref.onSnapshot({includeMetadataChanges:true},d=>{
-      if(d.exists){menu=d.data().items;ready=true;sort();local();draw()}
-      else if(!d.metadata.fromCache){ready=true;save()}
-      else return;
-      $('st').textContent='Disambung ke Firebase'},e=>$('st').textContent='Ralat Firebase: '+e.code);
+    firebase.initializeApp(FIREBASE_CONFIG);const auth=firebase.auth(),doc=firebase.firestore().doc('foodtag/menu');let stop=null;
+    $('login').hidden=false;
+    $('lf').onsubmit=e=>{e.preventDefault();$('err').textContent='';
+      auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value).catch(()=>$('err').textContent='Log masuk gagal. Semak email, kata laluan dan internet.')};
+    $('out').onclick=()=>auth.signOut();
+    auth.onAuthStateChanged(u=>{
+      if(stop){stop();stop=null}
+      $('login').hidden=!!u;$('out').hidden=!u;$('pw').value='';ready=false;ref=null;
+      if(!u)return;ref=doc;
+      stop=doc.onSnapshot({includeMetadataChanges:true},d=>{
+        if(d.exists){menu=d.data().items;ready=true;sort();local();draw()}
+        else if(!d.metadata.fromCache){ready=true;save()}
+        else return;
+        $('st').textContent='Disambung: '+u.email},e=>$('st').textContent='Ralat Firebase: '+e.code);
+    });
   }catch(e){ref=null;$('st').textContent='Config Firebase tak sah'}
 }
 sort();draw();
