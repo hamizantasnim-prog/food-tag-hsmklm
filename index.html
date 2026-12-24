@@ -53,8 +53,7 @@ fieldset{background:#101015;border:1px solid #ffd60055;border-radius:0;padding:1
 @page{size:A4 landscape;margin:0}
 @media print{header,main{display:none}body{background:#fff}#print{position:static}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
-<div id="login" hidden><form id="lf"><h1>Log masuk</h1><input id="em" type="email" placeholder="Email" autocomplete="username" required><input id="pw" type="password" placeholder="Kata laluan" autocomplete="current-password" required><button>Log masuk</button><div id="err"></div></form></div>
-<header><h1>Hotel Seri Malaysia Kulim</h1><div>Penjana food tag</div><div id="st">Simpanan: peranti ini sahaja</div><button id="out" class="l" hidden>Log keluar</button></header>
+<header><h1>Hotel Seri Malaysia Kulim</h1><div>Penjana food tag</div><div id="st">Simpanan: peranti ini sahaja</div></header>
 <main>
 
 <nav><button id="n1" class="on">Menu</button><button id="n2">Latar belakang</button></nav>
@@ -73,7 +72,6 @@ fieldset{background:#101015;border:1px solid #ffd60055;border-radius:0;padding:1
 </main>
 <div id="print"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 // Config Firebase projek foodtaghsmklm
@@ -149,21 +147,12 @@ $('go').onclick=()=>{sheets();window.print()};
 if(FIREBASE_CONFIG){
   ready=false;$('st').textContent='Menyambung ke Firebase...';
   try{
-    firebase.initializeApp(FIREBASE_CONFIG);const auth=firebase.auth(),doc=firebase.firestore().doc('foodtag/menu');let stop=null;
-    $('login').hidden=false;
-    $('lf').onsubmit=e=>{e.preventDefault();$('err').textContent='';
-      auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value).catch(()=>$('err').textContent='Log masuk gagal. Semak email, kata laluan dan internet.')};
-    $('out').onclick=()=>auth.signOut();
-    auth.onAuthStateChanged(u=>{
-      if(stop){stop();stop=null}
-      $('login').hidden=!!u;$('out').hidden=!u;$('pw').value='';ready=false;ref=null;
-      if(!u)return;ref=doc;
-      stop=doc.onSnapshot({includeMetadataChanges:true},d=>{
-        if(d.exists){menu=d.data().items;ready=true;sort();local();draw()}
-        else if(!d.metadata.fromCache){ready=true;save()}
-        else return;
-        $('st').textContent='Disambung: '+u.email},e=>$('st').textContent='Ralat Firebase: '+e.code);
-    });
+    firebase.initializeApp(FIREBASE_CONFIG);ref=firebase.firestore().doc('foodtag/menu');
+    ref.onSnapshot({includeMetadataChanges:true},d=>{
+      if(d.exists){menu=d.data().items;ready=true;sort();local();draw()}
+      else if(!d.metadata.fromCache){ready=true;save()}
+      else return;
+      $('st').textContent='Disambung ke Firebase'},e=>$('st').textContent='Ralat Firebase: '+e.code);
   }catch(e){ref=null;$('st').textContent='Config Firebase tak sah'}
 }
 sort();draw();
