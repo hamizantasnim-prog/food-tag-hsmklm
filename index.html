@@ -118,7 +118,7 @@ $('add').onclick=()=>{
   if(!ready)return alert('Tunggu Firebase siap dimuatkan');
   const v=$('new').value.trim().toUpperCase();
   if(!v)return;if(menu.includes(v))return alert('Menu itu sudah ada');
-  menu.push(v);baru.push(v);rec('Tambah: '+v);sel.add(v);$('new').value='';save()};
+  menu.push(v);baru.push(v);rec('Tambah: '+v);$('new').value='';save()};
 $('new').onkeydown=e=>{if(e.key==='Enter')$('add').click()};
 $('q').oninput=draw;
 $('all').onclick=()=>{shown().forEach(n=>sel.add(n));draw()};
